@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MCraft Minecraft 服务器更新日志，记录服务器功能、玩法、维护与活动的每次更新。">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://www.aach.top/changelog.html">
+  <title>更新日志 | MCraft 服务器</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --green: #7ED321; --green-light: #9ae850; --text: #d0d0d0;
+      --muted: #999; --panel: rgba(33,33,33,.86); --line: rgba(255,255,255,.10);
+    }
+    body {
+      min-height: 100vh; background: #1a1a1a url('/bj.png') center / cover fixed;
+      color: var(--text); font-family: "Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+      line-height: 1.7; padding: 0 16px 40px; overflow-x: hidden;
+    }
+    a { color: var(--green-light); text-decoration: none; }
+    a:hover { color: #fff; text-decoration: underline; }
+    .wrap { max-width: 720px; width: 100%; margin: 0 auto; position: relative; }
+    .lang-switch {
+      position: absolute; top: 20px; right: 0; z-index: 2; padding: 4px 12px;
+      border: 1px solid var(--line); border-radius: 20px; background: rgba(33,33,33,.88);
+      backdrop-filter: blur(4px); color: #aaa; font-size: .8rem; user-select: none;
+    }
+    .lang-switch button { border: 0; background: none; color: #aaa; cursor: pointer; font: inherit; }
+    .lang-switch button.active { color: #fff; font-weight: 700; }
+    .lang-switch .divider { margin: 0 8px; color: #555; }
+    header {
+      padding: 58px 0 28px; margin-bottom: 30px; border-bottom: 1px solid var(--line);
+      text-shadow: 0 2px 4px rgba(0,0,0,.8);
+    }
+    .eyebrow { color: var(--green-light); font-size: .78rem; letter-spacing: 2px; text-transform: uppercase; }
+    h1 { color: var(--green); font-size: 2rem; font-weight: 650; line-height: 1.35; margin: 7px 0 8px; }
+    .subtitle { color: #ccc; font-size: .92rem; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .count { color: #aaa; font-size: .82rem; }
+    .sort-note { color: #888; font-size: .76rem; }
+    .entries { display: flex; flex-direction: column; gap: 14px; }
+    .entry {
+      background: var(--panel); backdrop-filter: blur(4px); border: 1px solid var(--line);
+      border-radius: 6px; overflow: hidden;
+    }
+    .entry-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+      padding: 15px 18px 12px; border-bottom: 1px solid var(--line);
+    }
+    .entry-title { color: #fff; font-size: .98rem; font-weight: 650; }
+    .entry-meta { color: #999; font-size: .78rem; margin-top: 3px; }
+    .entry-number {
+      flex-shrink: 0; color: var(--green-light); background: rgba(126,211,33,.08);
+      border: 1px solid rgba(126,211,33,.25); border-radius: 4px; padding: 1px 8px;
+      font: .78rem Consolas,monospace;
+    }
+    .entry-body { padding: 15px 18px 18px; color: #ccc; font-size: .9rem; overflow-wrap: anywhere; }
+    .entry-body p { white-space: pre-wrap; }
+    .entry-body ol { padding-left: 1.5em; margin-top: 8px; }
+    .entry-body li { padding-left: 3px; margin: 3px 0; }
+    .loading, .empty, .error {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+      padding: 22px 18px; color: #aaa; text-align: center; font-size: .88rem;
+    }
+    .error { color: #e6a09d; }
+    .retry {
+      display: inline-block; margin-top: 10px; padding: 6px 13px; border: 1px solid var(--line);
+      border-radius: 4px; color: var(--green-light); background: rgba(40,40,40,.8); cursor: pointer;
+    }
+    footer {
+      margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line);
+      color: #999; text-align: center; font-size: .75rem; line-height: 1.9;
+      text-shadow: 0 1px 3px rgba(0,0,0,.8);
+    }
+    @media (max-width: 520px) {
+      h1 { font-size: 1.65rem; }
+      .entry-head { padding: 13px 14px 10px; }
+      .entry-body { padding: 13px 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lang-switch" aria-label="Language">
+    <button id="btn-zh" class="active" type="button" onclick="switchLang('zh')">简体中文</button>
+    <span class="divider">|</span>
+    <button id="btn-en" type="button" onclick="switchLang('en')">English</button>
+  </div>
+
+  <header>
+    <div class="eyebrow">MCraft · CHANGELOG</div>
+    <h1 data-i18n="title">更新日志</h1>
+    <p class="subtitle" data-i18n="subtitle">记录 MCraft 的每一次变化，感谢一路同行。</p>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <span class="count" id="count" data-i18n="loading">正在读取更新日志…</span>
+      <span class="sort-note" data-i18n="sort">按编号从新到旧排列</span>
+    </div>
+    <div class="entries" id="entries" aria-live="polite">
+      <div class="loading" data-i18n="loading">正在读取更新日志…</div>
+    </div>
+  </main>
+
+  <footer>
+    <div>Copyright © 2026 MCraft Server. All Rights Reserved.</div>
+    <div><a href="/" data-i18n="home">返回首页</a> · <a href="about.html" data-i18n="about">关于我们</a> · <a href="faq.html" data-i18n="faq">常见问题</a></div>
+  </footer>
+</div>
+
+<script>
+/*
+ * 更新日志文件约定：
+ * /changelogs/01.txt
+ * /changelogs/02.txt
+ * /changelogs/03.txt
+ *
+ * 由于静态网页无法在所有主机上自动枚举目录文件，
+ * 请在新增日志时同步把编号加入下面的 LOG_FILES。
+ * 页面会严格按编号从大到小展示。
+ */
+const LOG_FILES = [
+  "changelogs/02.txt",
+  "changelogs/01.txt"
+];
+
+const i18n = {
+  zh: {
+    title:"更新日志", subtitle:"记录 MCraft 的每一次变化，感谢一路同行。",
+    loading:"正在读取更新日志…", sort:"按编号从新到旧排列",
+    count:n=>`共 ${n} 条更新记录`, empty:"暂时还没有更新日志。",
+    failed:"部分更新日志读取失败，请稍后重试或检查文件路径。",
+    retry:"重新加载", writer:"发布者", home:"返回首页", about:"关于我们", faq:"常见问题",
+    unknownWriter:"未注明"
+  },
+  en: {
+    title:"Changelog", subtitle:"A record of every change to MCraft. Thanks for being part of the journey.",
+    loading:"Loading changelogs…", sort:"Newest entries first by file number",
+    count:n=>`${n} update${n===1?"":"s"} in total`, empty:"There are no changelog entries yet.",
+    failed:"Some changelog files could not be loaded. Please retry or check the file paths.",
+    retry:"Reload", writer:"Writer", home:"Home", about:"About", faq:"FAQ",
+    unknownWriter:"Unknown"
+  }
+};
+let currentLang = "zh";
+let loadedEntries = [];
+
+function switchLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.getElementById("btn-zh").classList.toggle("active", lang === "zh");
+  document.getElementById("btn-en").classList.toggle("active", lang === "en");
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+    const value = i18n[lang][key];
+    if (typeof value === "string") el.textContent = value;
+  });
+  renderEntries();
+}
+
+function parseLog(raw, number) {
+  const normalized = raw.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+  const dateMatch = normalized.match(/^\s*date\s*:\s*(.*?)\s*$/mi);
+  const writerMatch = normalized.match(/^\s*writer\s*:\s*(.*?)\s*$/mi);
+  const dataMatch = normalized.match(/^\s*data\s*:\s*\n?([\s\S]*)$/mi);
+  return {
+    number,
+    date: dateMatch ? dateMatch[1].trim() : "",
+    writer: writerMatch && writerMatch[1].trim() ? writerMatch[1].trim() : i18n[currentLang].unknownWriter,
+    data: dataMatch ? dataMatch[1].trim() : normalized.trim()
+  };
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[ch]);
+}
+
+function formatContent(text) {
+  const lines = text.split("\n");
+  const html = [];
+  let listOpen = false;
+  for (const line of lines) {
+    const trimmed = line.trim();
+    const match = trimmed.match(/^(?:\d+[.、．]|[-*])\s*(.*)$/);
+    if (match) {
+      if (!listOpen) { html.push("<ol>"); listOpen = true; }
+      html.push(`<li>${escapeHTML(match[1])}</li>`);
+    } else {
+      if (listOpen) { html.push("</ol>"); listOpen = false; }
+      if (trimmed) html.push(`<p>${escapeHTML(line)}</p>`);
+      else html.push("<p></p>");
+    }
+  }
+  if (listOpen) html.push("</ol>");
+  return html.join("");
+}
+
+function renderEntries() {
+  const container = document.getElementById("entries");
+  const t = i18n[currentLang];
+  document.getElementById("count").textContent = t.count(loadedEntries.length);
+  if (!loadedEntries.length) {
+    container.innerHTML = `<div class="empty">${escapeHTML(t.empty)}</div>`;
+    return;
+  }
+  container.innerHTML = loadedEntries.map(entry => `
+    <article class="entry">
+      <div class="entry-head">
+        <div>
+          <div class="entry-title">${escapeHTML(entry.date || (currentLang === "zh" ? "更新记录" : "Update"))}</div>
+          <div class="entry-meta">${escapeHTML(t.writer)}：${escapeHTML(entry.writer)}</div>
+        </div>
+        <span class="entry-number">#${String(entry.number).padStart(2,"0")}</span>
+      </div>
+      <div class="entry-body">${formatContent(entry.data)}</div>
+    </article>
+  `).join("");
+}
+
+async function loadChangelogs() {
+  const container = document.getElementById("entries");
+  const t = i18n[currentLang];
+  document.getElementById("count").textContent = t.loading;
+  container.innerHTML = `<div class="loading">${escapeHTML(t.loading)}</div>`;
+  loadedEntries = [];
+
+  const results = await Promise.all(LOG_FILES.map(async file => {
+    const match = file.match(/(\d+)\.txt$/);
+    const number = match ? Number(match[1]) : 0;
+    try {
+      const response = await fetch(`${file}?v=${Date.now()}`, { cache:"no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const raw = await response.text();
+      return { ok:true, entry:parseLog(raw, number) };
+    } catch (error) {
+      console.warn("无法读取更新日志：", file, error);
+      return { ok:false, file };
+    }
+  }));
+
+  loadedEntries = results
+    .filter(item => item.ok)
+    .map(item => item.entry)
+    .sort((a,b) => b.number - a.number);
+
+  renderEntries();
+
+  if (results.some(item => !item.ok)) {
+    const warning = document.createElement("div");
+    warning.className = "error";
+    warning.textContent = t.failed;
+    const retry = document.createElement("button");
+    retry.className = "retry";
+    retry.type = "button";
+    retry.textContent = t.retry;
+    retry.addEventListener("click", loadChangelogs);
+    warning.appendChild(document.createElement("br"));
+    warning.appendChild(retry);
+    container.appendChild(warning);
+  }
+}
+
+loadChangelogs();
+</script>
+</body>
+</html>
